@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Late Night Scroll • 3:47 — нічний скрол під lo-fi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap');
+        
+        * {
+            user-select: none; /* трохи іммерсії, але текст можна виділити */
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at 10% 20%, #0b041a, #03000a);
+            margin: 0;
+            padding: 24px 16px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Телефон — гнучке центрування, без фіксованої висоти, щоб не ламало масштаб */
+        .phone {
+            max-width: 400px;
+            width: 100%;
+            background: #0c0c0c;
+            border: 12px solid #1e1e2a;
+            border-radius: 48px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(168, 85, 247, 0.2), inset 0 0 20px rgba(0,0,0,0.6);
+            backdrop-filter: blur(2px);
+            transition: all 0.2s ease;
+        }
+
+        /* контент всередині — flex колонка, без переповнення */
+        .phone-inner {
+            display: flex;
+            flex-direction: column;
+            height: auto;
+            min-height: 680px;
+            border-radius: 40px;
+            overflow: hidden;
+        }
+
+        /* анімація постів — плавний вихід */
+        .post {
+            animation: gentleAppear 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+        }
+
+        @keyframes gentleAppear {
+            0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* полоски прогресу */
+        .meter {
+            height: 8px;
+            background: #2a2a2e;
+            border-radius: 100px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px #00000020;
+        }
+
+        .meter-bar {
+            height: 100%;
+            transition: width 0.6s ease-out;
+            border-radius: 100px;
+        }
+
+        /* кнопки дій — ховер та тактильність */
+        .action-btn {
+            transition: all 0.2s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .action-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* покращена читабельність: увесь текст на темному фоні світлий */
+        .glass-card {
+            background: rgba(20, 20, 30, 0.6);
+            backdrop-filter: blur(12px);
+        }
+
+        /* кастомний скрол ніде не заважає */
+        ::-webkit-scrollbar {
+            width: 0;
+            background: transparent;
+        }
+
+        /* для start-screen — адаптивний */
+        #start-screen {
+            transition: opacity 0.45s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ЗАСТАВКА З ЛОУ-ФАЙ ВІБЕ -->
+    <div id="start-screen" class="fixed inset-0 bg-gradient-to-br from-[#12002b] via-[#0a0218] to-[#000000] flex flex-col items-center justify-center z-50 px-5 backdrop-blur-sm">
+        <div class="text-center max-w-xs w-full">
+            <div class="text-[130px] mb-3 animate-pulse drop-shadow-2xl">🌙🎧</div>
+            <h1 class="text-5xl font-semibold text-white tracking-tighter mb-1">LATE NIGHT SCROLL</h1>
+            <p class="text-indigo-200 text-xl mb-6 tracking-wide">3:47 • під lo-fi хвилі</p>
+            
+            <div class="bg-white/5 border border-white/10 rounded-3xl p-5 mb-8 text-left text-sm leading-relaxed text-indigo-100 shadow-inner">
+                🎧 calm саундтрек<br>
+                ✨ клікай по екрану → новий допис<br>
+                💜 кнопки впливають на сонливість та брейнрот
+            </div>
+            
+            <button onclick="startTheGame()" 
+                    class="w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:via-purple-600 hover:to-pink-600 py-6 text-2xl font-bold rounded-3xl text-white shadow-2xl shadow-purple-500/40 flex items-center justify-center gap-3 transition-all duration-300 transform hover:scale-[1.02] active:scale-95">
+                🎧 ПОЧАТИ СКРОЛИТИ
+                <span class="text-3xl animate-bounce">↓</span>
+            </button>
+            <p class="text-purple-300/60 text-[12px] mt-5">🎶 lo-fi chill beats — натхнення для півночі</p>
+        </div>
+    </div>
+
+    <!-- ТЕЛЕФОН – ГОЛОВНА ГРА -->
+    <div id="phone" class="phone hidden">
+        <div class="phone-inner">
+            <!-- Status bar -->
+            <div class="status-bar flex justify-between items-center px-5 pt-3 pb-2 bg-black/40 text-white text-[13px] font-semibold">
+                <span id="time" class="tracking-wide">03:47</span>
+                <div class="flex items-center gap-3">
+                    <span id="battery" class="font-mono">12%</span>
+                    <div class="w-8 h-3.5 border border-white/70 rounded-[3px] flex items-center px-px">
+                        <div id="battery-bar" class="h-2.5 bg-emerald-400 rounded-[2px] transition-all duration-300"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Хедер із кнопкою спати -->
+            <div class="bg-gradient-to-r from-purple-800/90 to-indigo-800/90 text-white px-5 py-3 flex items-center justify-between backdrop-blur-sm">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl drop-shadow">🌙</span>
+                    <div>
+                        <span class="block text-[11px] opacity-80">нічний скрол • lo-fi</span>
+                        <span id="post-counter" class="text-2xl font-bold tracking-tight">1 / 20</span>
+                    </div>
+                </div>
+                <button onclick="stopScrolling()" class="bg-white/15 hover:bg-white/25 px-5 py-2 rounded-full text-sm font-medium text-white transition-all flex items-center gap-1 backdrop-blur-sm">
+                    😴 спати
+                </button>
+            </div>
+
+            <!-- Статистика (всі тексти світлі) -->
+            <div class="px-5 py-4 bg-[#0f0f13] border-b border-white/10 flex flex-col gap-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2 text-white font-semibold text-sm"><span>🛌</span> Сонливість</div>
+                    <div class="flex-1 mx-3"><div class="meter"><div id="sleep-bar" class="meter-bar bg-orange-400"></div></div></div>
+                    <span id="sleep-value" class="font-mono text-white text-sm w-12 text-right">12%</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2 text-white font-semibold text-sm"><span>🧠</span> Брейнрот</div>
+                    <div class="flex-1 mx-3"><div class="meter"><div id="brainrot-bar" class="meter-bar bg-pink-400"></div></div></div>
+                    <span id="brainrot-value" class="font-mono text-white text-sm w-12 text-right">8%</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2 text-white font-semibold text-sm"><span>✨</span> Дофамін</div>
+                    <div class="flex-1 mx-3"><div class="meter"><div id="dopamine-bar" class="meter-bar bg-emerald-400"></div></div></div>
+                    <span id="dopamine-value" class="font-mono text-white text-sm w-12 text-right">23</span>
+                </div>
+            </div>
+
+            <!-- Пост (клікабельний) – читабельний білий текст -->
+            <div id="feed" class="flex-1 bg-[#0b0b10] relative flex flex-col p-5 min-h-[380px]">
+                <div id="post-container" onclick="nextPost()" 
+                     class="flex-1 flex flex-col justify-center items-center text-center cursor-pointer transition-all active:scale-[0.98] duration-100">
+                    <div id="post-emoji" class="text-[88px] mb-5 drop-shadow-2xl"></div>
+                    <div id="post-caption" class="text-white text-[18px] leading-relaxed font-medium max-w-[290px] tracking-wide"></div>
+                    <div id="post-author" class="mt-8 text-purple-300 text-sm flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full backdrop-blur-sm">
+                        ❤️‍🔥 <span id="author-name" class="font-mono"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопки дій з підсвіткою та читабельністю -->
+            <div class="px-5 py-5 bg-[#0a0a0e] border-t border-white/10 grid grid-cols-4 gap-3">
+                <button onclick="action('like')" class="action-btn bg-white/10 hover:bg-red-500/30 text-4xl py-4 rounded-2xl transition-all">❤️</button>
+                <button onclick="action('dislike')" class="action-btn bg-white/10 hover:bg-gray-500/30 text-4xl py-4 rounded-2xl transition-all">👎</button>
+                <button onclick="action('repost')" class="action-btn bg-white/10 hover:bg-green-500/30 text-4xl py-4 rounded-2xl transition-all">🔄</button>
+                <button onclick="action('skip')" class="action-btn bg-white/10 hover:bg-white/20 text-4xl py-4 rounded-2xl transition-all">⏭️</button>
+            </div>
+            <div class="text-[10px] text-center text-white/30 pb-2">торкнись поста → скрол далі</div>
+        </div>
+    </div>
+
+    <!-- ЕКРАН ЗАВЕРШЕННЯ -->
+    <div id="end-screen" class="hidden fixed inset-0 bg-black/95 backdrop-blur-md flex items-center justify-center z-50 px-4">
+        <div class="max-w-md w-full bg-[#14141c] rounded-3xl p-7 text-center border border-white/15 shadow-2xl">
+            <div id="end-emoji" class="text-7xl mb-3">🌙🎧</div>
+            <h2 class="text-4xl font-semibold text-white">Скрол завершено</h2>
+            <p id="end-subtitle" class="text-purple-300 mb-6">20 постів • глибока ніч</p>
+            
+            <div class="space-y-5 text-left mb-7 bg-black/30 p-5 rounded-2xl">
+                <div class="flex justify-between text-white/90"><span class="flex gap-2"><span>🛌</span> Сонливість</span><span id="final-sleep" class="font-mono font-bold text-white"></span></div>
+                <div class="flex justify-between text-white/90"><span class="flex gap-2"><span>🧠</span> Брейнрот</span><span id="final-brainrot" class="font-mono font-bold text-white"></span></div>
+                <div class="flex justify-between text-white/90"><span class="flex gap-2"><span>✨</span> Дофамін</span><span id="final-dopamine" class="font-mono font-bold text-white"></span></div>
+            </div>
+
+            <div id="sleep-mood" class="text-xl py-4 px-5 rounded-2xl bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-white font-medium mb-6"></div>
+            
+            <div class="flex gap-4">
+                <button onclick="restartGame()" class="flex-1 bg-white text-black py-4 rounded-2xl font-semibold hover:bg-gray-100 transition">🔄 ЩЕ РАЗ</button>
+                <button onclick="closeGame()" class="flex-1 border border-white/40 text-white py-4 rounded-2xl hover:bg-white/10 transition">😴 ЛЯГАТИ СПАТИ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lo-Fi музика (справжній лоу-фай біт) -->
+    <audio id="bgMusic" loop preload="auto">
+    <source src="greentoblue.mp3" type="audio/mpeg">
+</audio>
+
+    <script>
+        // ======================== КОНТЕНТ ПОСТІВ =========================
+        const TOTAL_POSTS = 20;
+        const rawPosts = [
+            { emoji: "🛏️", caption: "Ліжко таке затишне, а думки про завтра не дають заснути вже годину...", author: "@night_thinker" },
+            { emoji: "🍜", caption: "Холодильник порожній, тому знову дошик о 4 ночі. Класична історія", author: "@student_life" },
+            { emoji: "📱", caption: "Кажу собі «ще 5 постів і сплю». Це вже 35-й раз за вечір", author: "@procrastinate_king" },
+            { emoji: "🌌", caption: "Просто стою біля вікна і дивлюся на нічне небо. Дуже спокійно", author: "@aesthetic_3am" },
+            { emoji: "🧸", caption: "Знайшов стару іграшку з дитинства і тепер просто тримаю її в руках", author: "@nostalgia_ua" },
+            { emoji: "🍦", caption: "Хочеться морозива о 4 ночі. Розум каже ні, а душа каже так", author: "@midnight_craving" },
+            { emoji: "🎮", caption: "Відкрив гру «на 10 хвилин». Вже пройшло майже дві години", author: "@gamer_who_never_sleeps" },
+            { emoji: "🌿", caption: "Темна кімната, тепла лампа і зелена рослина на підвіконні — ідеальний вайб", author: "@plant_mom_3am" },
+            { emoji: "🧴", caption: "Роблю повний вечірній догляд за шкірою о 4 ранку", author: "@selfcare_addict" },
+            { emoji: "☕", caption: "Зробив каву о 4 ночі. Я точно не планую спати сьогодні", author: "@coffeezombie" },
+            { emoji: "🐶", caption: "Сусідський собака гавкає на місяць. Слухаю його як музику", author: "@doggo_night" },
+            { emoji: "📖", caption: "Взяв книгу, прочитав три сторінки і зрозумів, що хочу скролити", author: "@booktok_fail" },
+            { emoji: "🌈", caption: "Увімкнув рожеву лампу — кімната одразу стала набагато затишнішою", author: "@led_addict" },
+            { emoji: "🍔", caption: "Замовив доставку. Знаю, що буду жалкувати вранці, але зараз хочу", author: "@foodregret_ua" },
+            { emoji: "🎵", caption: "Поставив один улюблений трек на повтор. Вже більше 30 разів", author: "@loop_king" },
+            { emoji: "🌙", caption: "Місяць сьогодні неймовірно яскравий. Просто стою і милуюся", author: "@moon_lover" },
+            { emoji: "🔋", caption: "Батарея 11%. Розум каже лягати спати, руки продовжують скролити", author: "@low_battery_champ" },
+            { emoji: "🌊", caption: "Вмикаю шум моря. Це найкращий ASMR для засинання", author: "@ocean_dreamer" },
+            { emoji: "🧘", caption: "Почав робити розтяжку «на 5 хвилин». Вже 25 хвилин минуло", author: "@yoga_at_4am" },
+            { emoji: "🍫", caption: "З’їв шоколадку на ніч. Завтра точно буду себе лаяти", author: "@choco_therapy" }
+        ];
+
+        // Ігрові змінні
+        let shuffledPosts = [];
+        let currentIndex = 0;
+        let sleepiness = 12;      // 0-100
+        let brainrot = 8;
+        let dopamine = 23;
+        let gameActive = false;
+        let bgAudio = null;
+
+        // --- Допоміжні функції UI ---
+        function updateUI() {
+            if (!gameActive) return;
+            // оновлення лічильника постів
+            document.getElementById('post-counter').textContent = `${currentIndex + 1} / ${TOTAL_POSTS}`;
+            
+            // прогрес бари
+            document.getElementById('sleep-bar').style.width = `${Math.min(100, sleepiness)}%`;
+            document.getElementById('sleep-value').textContent = `${Math.floor(sleepiness)}%`;
+            document.getElementById('brainrot-bar').style.width = `${Math.min(100, brainrot)}%`;
+            document.getElementById('brainrot-value').textContent = `${Math.floor(brainrot)}%`;
+            // дофамін має шкалу відносну (макс 120 -> 100%)
+            let dopaminePercent = Math.min(100, (dopamine / 120) * 100);
+            document.getElementById('dopamine-bar').style.width = `${dopaminePercent}%`;
+            document.getElementById('dopamine-value').textContent = Math.floor(dopamine);
+            
+            // динамічний час (з кожним постом +1-3 хвилини)
+            let minutesOffset = currentIndex * 2 + 2;  // 3:47 -> потрохи пізніше
+            let totalMinutes = 3 * 60 + 47 + minutesOffset;
+            let hours = Math.floor(totalMinutes / 60) % 24;
+            let mins = totalMinutes % 60;
+            document.getElementById('time').textContent = `${hours.toString().padStart(2,'0')}:${mins.toString().padStart(2,'0')}`;
+            
+            // батарея падає повільно (нічний вайб)
+            let batteryPercent = Math.max(4, 14 - Math.floor(currentIndex / 2.5));
+            document.getElementById('battery').textContent = `${batteryPercent}%`;
+            document.getElementById('battery-bar').style.width = `${batteryPercent * 8}%`;
+        }
+
+        // показ поточного поста
+        function showPost() {
+            if (!gameActive || currentIndex >= TOTAL_POSTS) return;
+            const post = shuffledPosts[currentIndex];
+            const container = document.getElementById('post-container');
+            container.style.opacity = '0';
+            setTimeout(() => {
+                if (!gameActive) return;
+                document.getElementById('post-emoji').textContent = post.emoji;
+                document.getElementById('post-caption').textContent = post.caption;
+                document.getElementById('author-name').textContent = post.author;
+                container.style.opacity = '1';
+                container.classList.add('post');
+                setTimeout(() => container.classList.remove('post'), 500);
+            }, 80);
+            updateUI();
+        }
+
+        // Обробка дій (лайк, дизлайк, репост, скіп)
+        function action(type) {
+            if (!gameActive) return;
+            let deltaSleep = 0, deltaBrain = 0, deltaDopa = 0;
+            
+            switch(type) {
+                case 'like':
+                    deltaSleep = 2.3;
+                    deltaBrain = 3.5;
+                    deltaDopa = 13;
+                    break;
+                case 'dislike':
+                    deltaSleep = 4.2;
+                    deltaBrain = 1.8;
+                    deltaDopa = -9;
+                    break;
+                case 'repost':
+                    deltaSleep = 2.8;
+                    deltaBrain = 5.2;
+                    deltaDopa = 15;
+                    break;
+                case 'skip':
+                    deltaSleep = 1.7;
+                    deltaBrain = 1.2;
+                    deltaDopa = 5;
+                    break;
+                default: return;
+            }
+            
+            sleepiness = Math.min(100, Math.max(0, sleepiness + deltaSleep));
+            brainrot = Math.min(100, Math.max(0, brainrot + deltaBrain));
+            dopamine = Math.min(120, Math.max(0, dopamine + deltaDopa));
+            
+            updateUI();
+            
+            // перехід до наступного
+            currentIndex++;
+            if (currentIndex >= TOTAL_POSTS || sleepiness >= 97) {
+                endGame();
+            } else {
+                showPost();
+            }
+        }
+        
+        // клік по самому посту = скрол (пропуск з легким впливом)
+        function nextPost() {
+            if (!gameActive) return;
+            // легкий вплив при звичайному скролі
+            sleepiness = Math.min(100, sleepiness + 1.4);
+            brainrot = Math.min(100, brainrot + 1.9);
+            dopamine = Math.min(120, dopamine + 3);
+            updateUI();
+            currentIndex++;
+            if (currentIndex >= TOTAL_POSTS || sleepiness >= 97) {
+                endGame();
+            } else {
+                showPost();
+            }
+        }
+        
+        // завершення гри з музикою
+        function endGame() {
+            if (!gameActive) return;
+            gameActive = false;
+            if (bgAudio) {
+                bgAudio.pause();
+                bgAudio.currentTime = 0;
+            }
+            
+            const finalSleep = Math.floor(sleepiness);
+            const finalBrain = Math.floor(brainrot);
+            const finalDopa = Math.floor(dopamine);
+            
+            document.getElementById('final-sleep').textContent = `${finalSleep}%`;
+            document.getElementById('final-brainrot').textContent = `${finalBrain}%`;
+            document.getElementById('final-dopamine').textContent = finalDopa;
+            
+            let moodText = "";
+            let moodEmoji = "🌙✨";
+            if (finalSleep >= 85) moodEmoji = "🧟💤", moodText = "Ти майже зомбі, але ця ніч була епічною. Lo-fi лікує ❤️‍🩹";
+            else if (finalBrain >= 70) moodEmoji = "🌀🤯", moodText = "Брейнрот зашкалює — мозок у відеорядах. Час на паузу.";
+            else if (finalDopa > 70) moodEmoji = "🎉✨", moodText = "Дофаміновий бум! Чудовий нічний скрол під біти.";
+            else if (finalSleep < 45) moodEmoji = "😌💤", moodText = "Ти ще бадьорий, але краще лягати — завтра новий день.";
+            else moodEmoji = "🌙🎧", moodText = "Ідеальний нічний вайб. Ти запам'ятаєш цей скрол.";
+            
+            document.getElementById('sleep-mood').innerHTML = `${moodEmoji} ${moodText}`;
+            document.getElementById('end-emoji').innerHTML = moodEmoji;
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('end-screen').classList.add('flex');
+        }
+        
+        // кнопка "спати" примусове завершення
+        function stopScrolling() {
+            if (!gameActive) return;
+            if (confirm("😴 Точно хочеш завершити нічний скрол? Lo-fi зітхне…")) {
+                endGame();
+            }
+        }
+        
+        // Старт гри: перемішуємо пости, скидаємо показники, запускаємо lo-fi
+        function startTheGame() {
+    const startScreen = document.getElementById('start-screen');
+    startScreen.style.opacity = '0';
+    
+    // 🔥 МУЗИКУ ЗАПУСКАЄМО МИТТЄВО (без setTimeout)
+    if (bgAudio) {
+        bgAudio.volume = 0.28;
+        bgAudio.loop = true;
+        bgAudio.play().then(() => {
+            console.log("🎵 Lo-fi грає");
+        }).catch(e => {
+            console.error("Помилка аудіо:", e);
+            // Якщо помилка — показуємо іконку, щоб користувач клікнув ще раз
+            alert("Натисни будь-де на екрані, щоб увімкнути музику");
+        });
+    }
+    
+    setTimeout(() => {
+        startScreen.classList.add('hidden');
+        document.getElementById('phone').classList.remove('hidden');
+        
+        shuffledPosts = [...rawPosts];
+        for (let i = shuffledPosts.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffledPosts[i], shuffledPosts[j]] = [shuffledPosts[j], shuffledPosts[i]];
+        }
+        
+        currentIndex = 0;
+        sleepiness = 12;
+        brainrot = 8;
+        dopamine = 23;
+        gameActive = true;
+        
+        updateUI();
+        showPost();
+    }, 400);
+}
+        
+        function restartGame() {
+            // перезавантаження сторінки для чистоти стану
+            window.location.reload();
+        }
+        
+        function closeGame() {
+            window.location.reload();
+        }
+        
+        // навішуємо глобальні функції
+        window.startTheGame = startTheGame;
+        window.action = action;
+        window.nextPost = nextPost;
+        window.stopScrolling = stopScrolling;
+        window.restartGame = restartGame;
+        window.closeGame = closeGame;
+        
+        // Попереднє завантаження аудіо, але не грає до кліку
+        if (document.getElementById('bgMusic')) {
+            bgAudio = document.getElementById('bgMusic');
+            bgAudio.volume = 0.28;
+            bgAudio.load();
+        }
+    </script>
+</body>
+</html>
